@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple E-commerce with Email</title>
+<style>
+body { font-family: Arial; margin: 20px; }
+.product { border: 1px solid #ccc; padding: 10px; margin: 10px 0; }
+button { padding: 5px 10px; margin-top: 5px; cursor: pointer; }
+#cartItems p { margin: 5px 0; }
+input, select { display: block; margin: 5px 0; padding: 5px; width: 250px; }
+</style>
+</head>
+<body>
+
+<h1>Products</h1>
+<div class="product">
+  <h3>Printed T-Shirt</h3>
+  <p>Price: ₹600</p>
+  <button onclick="addToCart('Printed T-Shirt', 600)">Add to Cart</button>
+</div>
+
+<div class="product">
+  <h3>Jeans</h3>
+  <p>Price: ₹1200</p>
+  <button onclick="addToCart('Jeans', 1200)">Add to Cart</button>
+</div>
+
+<hr>
+
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+
+<h3>Checkout</h3>
+<input type="text" id="name" placeholder="Full Name" />
+<input type="email" id="email" placeholder="Email" />
+<input type="text" id="phone" placeholder="Phone Number" />
+<input type="text" id="address" placeholder="Address" />
+<select id="payment">
+  <option value="">Select Payment</option>
+  <option value="cod">Cash on Delivery</option>
+  <option value="upi">UPI</option>
+  <option value="card">Card</option>
+</select>
+<button onclick="placeOrder()">Place Order</button>
+
+<script>
+// Add to Cart
+function addToCart(name, price){
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+  cart.push({name, price});
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert(name + " added to cart!");
+  showCart();
+}
+
+// Show Cart Items
+function showCart(){
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+  let html = '';
+  if(cart.length === 0){
+    html = "<p>Cart is empty.</p>";
+  } else {
+    cart.forEach((item,i)=>{
+      html += `<p>${item.name} - ₹${item.price}</p>`;
+    });
+  }
+  document.getElementById("cartItems").innerHTML = html;
+}
+
+// Place Order
+function placeOrder(){
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const phone = document.getElementById("phone").value;
+  const address = document.getElementById("address").value;
+  const payment = document.getElementById("payment").value;
+  const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  if(!name || !email || !phone || !address || !payment || cart.length==0){
+    alert("Please fill all details and ensure cart is not empty!");
+    return;
+  }
+
+  const order = {name, email, phone, address, payment, cart, date: new Date()};
+  console.log("Order Placed:", order); // For demo, backend ke jagah console
+  alert("Order placed successfully!\nThank you, " + name + "!");
+
+  // Clear cart & form
+  localStorage.removeItem("cart");
+  showCart();
+  document.getElementById("name").value = '';
+  document.getElementById("email").value = '';
+  document.getElementById("phone").value = '';
+  document.getElementById("address").value = '';
+  document.getElementById("payment").value = '';
+}
+
+// Initialize cart on page load
+showCart();
+</script>
+
+</body>
+</html>
